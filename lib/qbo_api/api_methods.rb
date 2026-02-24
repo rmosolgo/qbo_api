@@ -74,10 +74,19 @@ class QboApi
     private
 
     def get_query_str(entity, query_filter_args)
+      condition = if query_filter_args.first.is_a?(Array)
+        query_filter_args.map { |args| to_condition(args) }.join(" AND ")
+      else
+        to_condition(query_filter_args)
+      end
+      "SELECT * FROM #{singular(entity)} WHERE #{condition}"
+    end
+
+    def to_condition(query_filter_args)
       filterable_field = query_filter_args[0]
       operator = query_filter_args.size == 2 ? '=' : query_filter_args[1]
       value = query_filter_args.size == 2 ? query_filter_args[1] : query_filter_args[2]
-      "SELECT * FROM #{singular(entity)} WHERE #{filterable_field} #{operator} #{to_quote_or_not(value)}"
+      "#{filterable_field} #{operator} #{to_quote_or_not(value)}"
     end
 
     def to_quote_or_not(str)
